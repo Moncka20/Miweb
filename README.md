@@ -122,6 +122,90 @@ La respuesta debe incluir `flag`, `enabled`, `user_id`, `rollout_percentage` y
 `fallback_local`, se debe detener el rollout y corregir la configuración del
 SDK antes de continuar.
 
+## Taller 4: JWT + RBAC en FastAPI
+
+El laboratorio está implementado en [`fastapi_auth.py`](./fastapi_auth.py).
+Incluye:
+
+- `POST /auth/login` con OAuth2 Password Flow.
+- `POST /auth/register` para registrar usuarios con rol `user`.
+- Tokens JWT firmados con HS256 y expiración única de 60 minutos.
+- Hashing y verificación de contraseñas con bcrypt.
+- `GET /auth/me` para identificar al usuario autenticado.
+- Roles `user`, `admin` y `superadmin`, con jerarquía de permisos.
+- `POST /user/orders` para crear órdenes asociadas al usuario autenticado.
+- `GET /user/orders` para consultar únicamente las órdenes propias.
+- `GET /admin/orders` para consultar las órdenes de todos los usuarios.
+- `GET /superadmin/orders` y `DELETE /superadmin/orders/{order_id}` para
+  operaciones de superadministrador.
+- Respuestas `401 Unauthorized` para credenciales o tokens inválidos y
+  `403 Forbidden` cuando el rol no alcanza el permiso requerido.
+
+### Ejecutar el laboratorio
+
+```powershell
+python -m pip install -r requirements.txt
+$env:SECRET_KEY = "reemplazar-por-un-secreto-seguro"
+uvicorn fastapi_auth:app --reload
+```
+
+Para usar PostgreSQL de Aiven, configurar la URL completa (incluyendo usuario,
+contraseña, host, puerto, base de datos y `sslmode=require`) sin subirla al
+repositorio:
+
+```powershell
+$env:DATABASE_URL = "postgresql://usuario:contraseña@host:puerto/defaultdb?sslmode=require"
+$env:AUTH_USER_EMAIL = "user@example.com"
+$env:AUTH_USER_PASSWORD = "definir-una-clave-segura"
+$env:AUTH_ADMIN_EMAIL = "admin@example.com"
+$env:AUTH_ADMIN_PASSWORD = "definir-otra-clave-segura"
+uvicorn fastapi_auth:app --reload
+```
+
+Al iniciar con `DATABASE_URL`, la aplicación crea la tabla `auth_users` en
+Aiven y siembra las cuentas configuradas mediante esas variables. Las
+contraseñas se guardan únicamente como hashes bcrypt. Si `DATABASE_URL` no
+está definida, se utiliza la base de datos en memoria del laboratorio.
+
+La base de usuarios local se carga con estas cuentas:
+
+- `user@example.com` / `UserPass123!` (rol `user`)
+- `admin@example.com` / `AdminPass123!` (rol `admin`)
+
+Las órdenes se leen y escriben en la tabla `public.orders` de PostgreSQL/Aiven;
+ya no se devuelven órdenes de ejemplo en memoria. Si `DATABASE_URL` no está
+configurada, los endpoints de órdenes responden `503` en vez de mostrar datos
+falsos.
+
+Para registrar un usuario localmente:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/auth/register" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"email":"nuevo@example.com","password":"NuevaPass123!"}'
+```
+
+### Ejecutar con Docker Compose y Aiven
+
+Definir `DATABASE_URL`, `SECRET_KEY` y las cuatro variables `AUTH_*` en el
+entorno o en un archivo `.env` local no versionado. Luego:
+
+```powershell
+docker compose build
+docker compose up
+```
+
+El contenedor ejecuta `fastapi_auth:app` con Gunicorn y workers Uvicorn en el
+puerto 8080. No se debe colocar la contraseña de Aiven en `docker-compose.yml`.
+
+Las pruebas se ejecutan con:
+
+```powershell
+python -m pytest -q test_fastapi_auth.py
+```
+
 ### Laboratorio visual local
 
 El dashboard incluye la sección **Pagos Express** para consultar el flag,

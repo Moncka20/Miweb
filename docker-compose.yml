@@ -7,4 +7,11 @@ services:
     environment:
       - PORT=8080
       - CONFIGCAT_SDK_KEY=${CONFIGCAT_SDK_KEY:-}
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL debe contener la URL de PostgreSQL de Aiven}
+      - AUTH_USER_EMAIL=${AUTH_USER_EMAIL:-user@example.com}
+      - AUTH_USER_PASSWORD=${AUTH_USER_PASSWORD:?AUTH_USER_PASSWORD es obligatoria}
+      - AUTH_ADMIN_EMAIL=${AUTH_ADMIN_EMAIL:-admin@example.com}
+      - AUTH_ADMIN_PASSWORD=${AUTH_ADMIN_PASSWORD:?AUTH_ADMIN_PASSWORD es obligatoria}
+      - AUTH_SUPERADMIN_EMAIL=${AUTH_SUPERADMIN_EMAIL:-superadmin@example.com}
+      - AUTH_SUPERADMIN_PASSWORD=${AUTH_SUPERADMIN_PASSWORD:?AUTH_SUPERADMIN_PASSWORD es obligatoria}
     restart: unless-stopped
