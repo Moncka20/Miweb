@@ -187,10 +187,14 @@ Invoke-RestMethod `
   -Body '{"email":"nuevo@example.com","password":"NuevaPass123!"}'
 ```
 
-### Ejecutar con Docker Compose y Aiven
+### Ejecutar con Docker Compose y PostgreSQL local
 
-Definir `DATABASE_URL`, `SECRET_KEY` y las cuatro variables `AUTH_*` en el
-entorno o en un archivo `.env` local no versionado. Luego:
+Docker Compose incluye ahora un PostgreSQL local persistente. La base se crea
+en el volumen `postgres_data`, la tabla `public.orders` se inicializa desde
+`docker/postgres/init.sql` y FastAPI se conecta al servicio interno `db`.
+Define `SECRET_KEY` y las variables `AUTH_*` en el entorno o en un archivo
+`.env` local no versionado. `DATABASE_URL` de Aiven ya no es necesaria para
+este modo local.
 
 ```powershell
 docker compose build
@@ -198,7 +202,15 @@ docker compose up
 ```
 
 El contenedor ejecuta `fastapi_auth:app` con Gunicorn y workers Uvicorn en el
-puerto 8080. No se debe colocar la contraseña de Aiven en `docker-compose.yml`.
+puerto 8080. PostgreSQL queda disponible en `localhost:5432` para
+herramientas locales; dentro de Compose, el host de conexión es `db`.
+
+Para borrar también los datos locales y recrear la base desde cero:
+
+```powershell
+docker compose down -v
+docker compose up --build
+```
 
 Las pruebas se ejecutan con:
 
@@ -224,3 +236,37 @@ El botón **Probar Pagos Express** nunca realiza cargos reales. Si el usuario
 no pertenece a la audiencia activa, la interfaz muestra `feature_disabled`
 con HTTP `403`. El panel de métricas muestra contadores en memoria y sirve
 para la simulación del taller.
+
+## Taller 5: verificación visual en FastAPI
+
+El servicio `orders-service` expone una consola visual para comprobar el
+Rate Limiter, el Circuit Breaker y el Retry with Backoff:
+
+```powershell
+cd C:\TDSW\Miweb\orders-service
+python -m uvicorn main:app --host 127.0.0.1 --port 8090
+```
+
+Abrir `http://127.0.0.1:8090/demo`. La pantalla comprueba `GET /healthz`,
+permite ejecutar la llamada protegida a `GET /api/catalog`, muestra la
+transición del circuito a `OPEN` después de cinco fallos y puede enviar 101
+solicitudes para observar el `429` y `Retry-After: 60`.
+
+La integración en FastAPI se realiza registrando el middleware antes de las
+rutas:
+
+```python
+app = FastAPI(title="Orders Service - Taller 5")
+app.middleware("http")(rate_limit_middleware)
+```
+
+El circuito y el retry se aplican dentro de `/api/catalog`; `httpx` usa un
+timeout de 5 segundos, y `retry_with_backoff` espera 1 segundo entre cada uno
+de sus tres intentos. `/api/catalog` devuelve los milisegundos de cada intento
+y el tiempo total cuando el servicio no está disponible. Para validar el código:
+
+```powershell
+cd C:\TDSW\Miweb
+python -m pytest -q orders-service/test_middleware.py
+python -m ruff check orders-service
+```
