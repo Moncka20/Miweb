@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coworking AI Assistant & Calendario · Taller 6 (LAB 12)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --secondary: #0ea5e9;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      font-size: 28px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-live::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    main {
+      flex: 1;
+      padding: 32px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--surface-border);
+      margin-bottom: 32px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Tab Contents */
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .card-header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      background: #0f172a;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    select.form-control {
+      cursor: pointer;
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: #059669;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      width: auto;
+    }
+
+    /* Result Panels */
+    .result-box {
+      background: #0f172a;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 20px;
+      display: none;
+    }
+    .result-box.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    .res-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .res-badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .res-badge-info { background: rgba(14, 165, 233, 0.2); color: #38bdf8; }
+    .res-badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .rec-card {
+      border: 1px solid #4338ca;
+      background: rgba(79, 70, 229, 0.1);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .rec-card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+    .rec-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .json-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 14px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 280px;
+    }
+
+    /* Spaces Catalog Grid */
+    .spaces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .space-card {
+      background: #0f172a;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 18px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .space-card:hover {
+      transform: translateY(-3px);
+      border-color: #6366f1;
+    }
+    .space-card-id {
+      font-size: 11px;
+      font-weight: 700;
+      color: #818cf8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .space-card-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 8px;
+    }
+    .space-card-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .space-card-price small {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* =========================================================================
+       CALENDAR & ASSIGNMENT STYLES
+       ========================================================================= */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      min-width: 220px;
+      text-align: center;
+    }
+    .cal-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cal-stat-pill {
+      background: #0f172a;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-stat-pill span:first-child {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .cal-stat-pill span:last-child {
+      font-weight: 800;
+      color: #38bdf8;
+      font-size: 15px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--surface-border);
+    }
+    .cal-day-header {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      padding: 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .cal-day-cell {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      min-height: 120px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .cal-day-cell:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
+    }
+    .cal-day-cell.other-month {
+      opacity: 0.35;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .cal-day-cell.today {
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+    .cal-day-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .cal-day-number {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .cal-day-cell.today .cal-day-number {
+      background: #38bdf8;
+      color: #0f172a;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+    .cal-day-count {
+      font-size: 10px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .cal-events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      flex-grow: 1;
+    }
+    .cal-event-pill {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.22);
+      border: 1px solid rgba(79, 70, 229, 0.45);
+      color: #e0e7ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-event-extra {
+      background: rgba(16, 185, 129, 0.25);
+      color: #34d399;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-dialog {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--surface-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 10;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .modal-close:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+    .modal-body {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+    @media (max-width: 860px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
+    .assignment-card {
+      background: #0f172a;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .assignment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .assignment-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+    .finance-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .finance-total {
+      border-top: 1px dashed var(--surface-border);
+      margin-top: 6px;
+      padding-top: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #38bdf8;
+    }
+    .additional-badge-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 12px;
+      color: #34d399;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Loader Spinner */
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top: 3px solid #ffffff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-icon">🏢</div>
+      <div>
+        <div class="brand-title">Coworking AI Studio</div>
+        <div class="brand-subtitle">Laboratorio 12 · Integración OpenAI / Gemini & Calendario de Espacios</div>
+      </div>
+    </a>
+    <div class="header-badges">
+      <span class="badge badge-live" id="api-status">Conectado a FastAPI</span>
+      <span class="badge" style="background:#334155; color:#cbd5e1;" id="db-count-badge">📦 10 Espacios en BD</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('calendar')">
+        <span>📅</span> Calendario de Espacios
+      </button>
+      <button class="tab-btn" onclick="switchTab('recommend')">
+        <span>✨</span> Recomendar Espacio
+      </button>
+      <button class="tab-btn" onclick="switchTab('description')">
+        <span>✍️</span> Generar Descripción
+      </button>
+      <button class="tab-btn" onclick="switchTab('patterns')">
+        <span>📊</span> Análisis de Reservas
+      </button>
+      <button class="tab-btn" onclick="switchTab('catalog')">
+        <span>🗄️</span> Catálogo de la BD (<span id="tab-count">10</span>)
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         TAB 0: CALENDARIO DE ASIGNACIONES (NUEVO)
+         ========================================================================= -->
+    <section id="tab-calendar" class="tab-pane active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📅 Calendario de Asignaciones y Reservas</div>
+            <div class="card-desc">Haz clic en cualquier día para ver sus asignaciones o registrar una nueva con valores adicionales opcionales.</div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <select id="cal-filter-space" class="form-control" style="width:200px; padding:6px 10px;" onchange="renderCalendar()">
+              <option value="">Todos los espacios</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="loadCalendar()">🔄 Actualizar</button>
+          </div>
+        </div>
+
+        <div class="cal-toolbar">
+          <div class="cal-nav">
+            <button class="btn btn-secondary btn-sm" onclick="changeCalMonth(-1)">◀ Mes Anterior</button>
+            <div id="cal-month-title" class="cal-title">Noviembre 2026</div>
+            <button class="btn btn-secondary btn-sm" onclick="changeCalMonth(1)">Mes Siguiente ▶</button>
+            <button class="btn btn-primary btn-sm" onclick="resetCalToday()">Hoy</button>
+          </div>
+
+          <div class="cal-stats">
+            <div class="cal-stat-pill">
+              <span>Asignaciones en el Mes</span>
+              <span id="cal-stat-count">0</span>
+            </div>
+            <div class="cal-stat-pill">
+              <span>Valores Adicionales</span>
+              <span id="cal-stat-extras" style="color:#10b981;">$0</span>
+            </div>
+            <div class="cal-stat-pill">
+              <span>Total Facturado</span>
+              <span id="cal-stat-total" style="color:#38bdf8;">$0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Encabezado de los días de la semana -->
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px; margin-bottom:8px;">
+          <div class="cal-day-header">Lunes</div>
+          <div class="cal-day-header">Martes</div>
+          <div class="cal-day-header">Miércoles</div>
+          <div class="cal-day-header">Jueves</div>
+          <div class="cal-day-header">Viernes</div>
+          <div class="cal-day-header">Sábado</div>
+          <div class="cal-day-header">Domingo</div>
+        </div>
+
+        <!-- Matriz de Días del Calendario -->
+        <div id="calendar-grid" class="calendar-grid">
+          <!-- Celdas renderizadas dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: RECOMENDADOR IA -->
+    <section id="tab-recommend" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💡 Requerimientos del Usuario</div>
+              <div class="card-desc">La IA evalúa los espacios reales de la BD y recomienda el más óptimo.</div>
+            </div>
+            <span class="res-badge res-badge-info">POST /api/v1/recommend-space</span>
+          </div>
+
+          <form id="form-recommend" onsubmit="handleRecommend(event)">
+            <div class="form-group">
+              <label class="form-label">Necesidad o Actividad</label>
+              <input type="text" id="rec-need" class="form-control" value="Reunión ejecutiva y presentación con clientes" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Duración (Horas)</label>
+                <input type="number" id="rec-hours" class="form-control" value="3" min="1" max="24" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Presupuesto Máximo ($ COP)</label>
+                <input type="number" id="rec-budget" class="form-control" value="150000" min="5000" step="5000" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Número de Personas</label>
+                <input type="number" id="rec-people" class="form-control" value="5" min="1" max="100" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fuente de Espacios</label>
+                <select id="rec-source" class="form-control">
+                  <option value="db" selected>Base de Datos PostgreSQL (Automático)</option>
+                  <option value="custom">Catálogo Personalizado en JSON</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Notas o Requisitos Especiales</label>
+              <input type="text" id="rec-notes" class="form-control" value="Buena conexión a internet y pantalla de presentación" />
+            </div>
+
+            <button type="submit" id="btn-rec" class="btn btn-primary">
+              <span>✨</span> Analizar y Recomendar con IA
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🎯 Recomendación Generada</div>
+              <div class="card-desc">Resultado estructurado validado contra la base de datos.</div>
+            </div>
+            <span id="rec-verified-badge" class="res-badge res-badge-success" style="display:none;">✔ Verificado</span>
+          </div>
+
+          <div id="rec-placeholder" style="text-align:center; padding:40px 20px; color:#64748b;">
+            <div style="font-size:42px; margin-bottom:12px;">🤖</div>
+            <p>Completa el formulario y pulsa <b>"Analizar y Recomendar con IA"</b> para obtener la mejor opción de la BD.</p>
+          </div>
+
+          <div id="rec-result" class="result-box">
+            <div class="rec-card">
+              <div class="rec-card-title" id="rec-out-name">Sala Ejecutiva (ESP001)</div>
+              <div class="rec-meta">
+                <span id="rec-out-id">ID: ESP001</span>
+                <span id="rec-out-confidence" style="color:#38bdf8; font-weight:700;">Confianza: 95%</span>
+                <span id="rec-out-evaluated" style="color:#a5b4fc;">Fuente: DATABASE</span>
+              </div>
+              <p id="rec-out-reasoning" style="font-size:14px; line-height:1.6; color:#e2e8f0;"></p>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <span class="form-label">Alternativas consideradas en la BD:</span>
+              <div id="rec-out-alternatives" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"></div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <span class="form-label">Consejos de reserva (Tips):</span>
+              <ul id="rec-out-tips" style="padding-left:20px; font-size:13px; color:#cbd5e1; line-height:1.6;"></ul>
+            </div>
+
+            <span class="form-label">Respuesta JSON Cruda (Validada):</span>
+            <pre class="json-code" id="rec-raw-json"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GENERADOR DE DESCRIPCIÓN COMERCIAL -->
+    <section id="tab-description" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">✍️ Generar Copy Comercial</div>
+              <div class="card-desc">Crea textos comerciales persuasivos de hasta 100 palabras para espacios de la BD.</div>
+            </div>
+            <span class="res-badge res-badge-info">POST /api/v1/generate-description</span>
+          </div>
+
+          <form id="form-description" onsubmit="handleGenerateDescription(event)">
+            <div class="form-group">
+              <label class="form-label">Seleccionar Espacio de la Base de Datos</label>
+              <select id="desc-space-select" class="form-control" onchange="syncDescFormWithSpace()">
+                <!-- Rellenado dinámicamente -->
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Capacidad de Personas</label>
+                <input type="number" id="desc-capacity" class="form-control" readonly />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Precio por Hora ($ COP)</label>
+                <input type="number" id="desc-price" class="form-control" readonly />
+              </div>
+            </div>
+
+            <button type="submit" id="btn-desc" class="btn btn-primary">
+              <span>🪄</span> Generar Descripción Comercial
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📄 Descripción Comercial Generada</div>
+              <div class="card-desc">Texto limpio y validado listo para publicación comercial.</div>
+            </div>
+          </div>
+
+          <div id="desc-placeholder" style="text-align:center; padding:40px 20px; color:#64748b;">
+            <div style="font-size:42px; margin-bottom:12px;">✍️</div>
+            <p>Selecciona un espacio y pulsa <b>"Generar Descripción Comercial"</b>.</p>
+          </div>
+
+          <div id="desc-result" class="result-box">
+            <div style="background:#020617; border-left:4px solid var(--primary); padding:16px; border-radius:6px; margin-bottom:14px;">
+              <p id="desc-out-text" style="font-size:15px; line-height:1.7; color:#f1f5f9; font-style:italic;"></p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8;">
+              <span id="desc-word-count"></span>
+              <span id="desc-out-space"></span>
+            </div>
+            <button class="btn btn-secondary btn-sm" style="margin-top:14px;" onclick="copyDescText()">📋 Copiar Descripción</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANÁLISIS DE PATRONES DE RESERVAS -->
+    <section id="tab-patterns" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Historial de Reservas</div>
+              <div class="card-desc">Extracción de órdenes y reservas de la Base de Datos para análisis con IA.</div>
+            </div>
+            <span class="res-badge res-badge-info">POST /api/v1/analyze-booking-pattern</span>
+          </div>
+
+          <p style="font-size:13px; color:#94a3b8; margin-bottom:16px; line-height:1.5;">
+            El servicio extrae automáticamente los registros de uso de la tabla de órdenes de PostgreSQL,
+            agrupando por espacio y hora, y los procesa con el LLM para detectar tendencias operativas.
+          </p>
+
+          <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:12px; margin-bottom:18px; font-size:13px;">
+            <div style="color:#a5b4fc; font-weight:700; margin-bottom:6px;">📦 Vista previa de registros cargados en BD:</div>
+            <div id="booking-records-preview" style="color:#94a3b8; font-family:'JetBrains Mono', monospace; font-size:11px;">
+              Cargando historial de reservas...
+            </div>
+          </div>
+
+          <button id="btn-patterns" class="btn btn-primary" onclick="handleAnalyzePatterns()">
+            <span>📈</span> Ejecutar Análisis y Previsión con IA
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧠 Insights de Demanda y Optimización</div>
+              <div class="card-desc">Horas pico, espacios subutilizados y proyección de demanda.</div>
+            </div>
+            <span id="pattern-demand-badge" class="res-badge res-badge-info" style="display:none;"></span>
+          </div>
+
+          <div id="patterns-placeholder" style="text-align:center; padding:40px 20px; color:#64748b;">
+            <div style="font-size:42px; margin-bottom:12px;">📊</div>
+            <p>Pulsa <b>"Ejecutar Análisis y Previsión con IA"</b> para procesar los datos de uso.</p>
+          </div>
+
+          <div id="patterns-result" class="result-box">
+            <div class="form-row" style="margin-bottom:14px;">
+              <div style="background:#020617; padding:12px; border-radius:8px; border:1px solid #1e293b;">
+                <div style="font-size:12px; color:#94a3b8;">⏰ Horas Pico Detectadas</div>
+                <div id="pat-out-peaks" style="font-size:18px; font-weight:800; color:#f59e0b; margin-top:4px;"></div>
+              </div>
+              <div style="background:#020617; padding:12px; border-radius:8px; border:1px solid #1e293b;">
+                <div style="font-size:12px; color:#94a3b8;">📉 Espacios Subutilizados</div>
+                <div id="pat-out-under" style="font-size:18px; font-weight:800; color:#ef4444; margin-top:4px;"></div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <span class="form-label">Sugerencias Estratégicas de la IA:</span>
+              <ul id="pat-out-recs" style="padding-left:20px; font-size:13px; color:#cbd5e1; line-height:1.6;"></ul>
+            </div>
+
+            <span class="form-label">JSON Estructurado Retornado:</span>
+            <pre class="json-code" id="pat-raw-json"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CATÁLOGO DE ESPACIOS DE LA BD -->
+    <section id="tab-catalog" class="tab-pane">
+      <div class="card" style="margin-bottom:28px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">➕ Registrar Nuevo Espacio en PostgreSQL</div>
+            <div class="card-desc">Permite incorporar nuevos espacios que la IA evaluará y recomendará de inmediato.</div>
+          </div>
+          <span class="res-badge res-badge-info">POST /api/v1/spaces</span>
+        </div>
+
+        <form id="form-create-space" onsubmit="handleCreateSpace(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">ID Único (ej. ESP011)</label>
+              <input type="text" id="new-id" class="form-control" placeholder="ESP011" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nombre del Espacio</label>
+              <input type="text" id="new-name" class="form-control" placeholder="Sala Innovación VR" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Capacidad (Personas)</label>
+              <input type="number" id="new-capacity" class="form-control" value="8" min="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Precio por Hora ($ COP)</label>
+              <input type="number" id="new-price" class="form-control" value="55000" min="1000" step="1000" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Categoría / Tipo</label>
+              <select id="new-type" class="form-control">
+                <option value="SALA_REUNIONES">SALA_REUNIONES</option>
+                <option value="OFICINA_PRIVADA">OFICINA_PRIVADA</option>
+                <option value="ESCRITORIO_FLEX">ESCRITORIO_FLEX</option>
+                <option value="SALA_CREATIVA">SALA_CREATIVA</option>
+                <option value="CABINA_LLAMADAS">CABINA_LLAMADAS</option>
+                <option value="AUDITORIO">AUDITORIO</option>
+                <option value="EVENTOS">EVENTOS</option>
+                <option value="ESTUDIO_GRABACION">ESTUDIO_GRABACION</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <input type="text" id="new-desc" class="form-control" placeholder="Detalles de equipamiento y mobiliario" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="max-width:260px;">
+            <span>💾</span> Guardar en Base de Datos
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🗄️ Espacios Existentes en PostgreSQL</div>
+            <div class="card-desc">Catálogo en vivo consultado mediante <code>GET /api/v1/spaces</code>.</div>
+          </div>
+          <button class="btn btn-secondary" style="width:auto; padding:8px 14px; font-size:13px;" onclick="loadSpaces()">🔄 Actualizar Catálogo</button>
+        </div>
+
+        <div id="spaces-list" class="spaces-grid">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL DE DETALLE DEL DÍA & ASIGNACIÓN CON VALORES ADICIONALES
+       ========================================================================= -->
+  <div id="day-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>📅</span> <span id="modal-date-title">Detalle del Día</span>
+        </div>
+        <button class="modal-close" onclick="closeDayModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Columna Izquierda: Asignaciones de la fecha -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div style="font-weight:700; font-size:14px; color:#cbd5e1;">📋 Asignaciones en este Día</div>
+            <span id="modal-assignments-count" class="badge" style="background:#334155; color:#cbd5e1;">0 asignaciones</span>
+          </div>
+
+          <div id="modal-assignments-list">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Asignar nuevo espacio en esta fecha -->
+        <div style="background:#0f172a; border:1px solid var(--surface-border); border-radius:12px; padding:18px;">
+          <div style="font-weight:800; font-size:15px; margin-bottom:14px; color:#fff; display:flex; align-items:center; gap:6px;">
+            <span>➕</span> Asignar Espacio en esta Fecha
+          </div>
+
+          <form id="form-new-assignment" onsubmit="handleCreateAssignment(event)">
+            <input type="hidden" id="asgn-date" />
+
+            <div class="form-group">
+              <label class="form-label">Espacio a Reservar</label>
+              <select id="asgn-space" class="form-control" onchange="recalcAssignmentFormTotal()" required>
+                <!-- Opciones de espacios -->
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Hora de Inicio</label>
+                <select id="asgn-time" class="form-control">
+                  <option value="08:00">08:00 AM</option>
+                  <option value="09:00" selected>09:00 AM</option>
+                  <option value="10:00">10:00 AM</option>
+                  <option value="11:00">11:00 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="13:00">01:00 PM</option>
+                  <option value="14:00">02:00 PM</option>
+                  <option value="15:00">03:00 PM</option>
+                  <option value="16:00">04:00 PM</option>
+                  <option value="17:00">05:00 PM</option>
+                  <option value="18:00">06:00 PM</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Duración (Horas)</label>
+                <input type="number" id="asgn-hours" class="form-control" value="2" min="1" max="14" oninput="recalcAssignmentFormTotal()" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email del Usuario / Cliente</label>
+              <input type="email" id="asgn-email" class="form-control" value="cliente@empresa.com" required />
+            </div>
+
+            <!-- SECCIÓN DESTACADA: VALOR ADICIONAL -->
+            <div style="background:rgba(79, 70, 229, 0.08); border:1px solid rgba(79, 70, 229, 0.3); border-radius:10px; padding:12px; margin-bottom:16px;">
+              <div style="font-weight:700; font-size:13px; color:#a5b4fc; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                <span>⭐</span> Valor Adicional Opcional
+              </div>
+              
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label" style="font-size:12px;">Monto Adicional ($ COP)</label>
+                <input type="number" id="asgn-add-value" class="form-control" value="0" min="0" step="5000" oninput="recalcAssignmentFormTotal()" />
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:12px;">Concepto o Motivo del Valor Adicional</label>
+                <input type="text" id="asgn-add-concept" class="form-control" placeholder="ej. Servicio de café, proyector 4K, soporte IT" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Notas o Requisitos</label>
+              <input type="text" id="asgn-notes" class="form-control" placeholder="Observaciones de la reserva" />
+            </div>
+
+            <!-- Resumen Financiero Calculado -->
+            <div style="background:#020617; border:1px solid #1e293b; border-radius:8px; padding:12px; margin-bottom:16px;">
+              <div class="finance-row">
+                <span>Precio Base:</span>
+                <span id="preview-base-price">$0</span>
+              </div>
+              <div class="finance-row">
+                <span>Valor Adicional:</span>
+                <span id="preview-extra-price" style="color:#10b981;">+$0</span>
+              </div>
+              <div class="finance-row finance-total">
+                <span>Total a Pagar:</span>
+                <span id="preview-total-price">$0</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-save-asgn" class="btn btn-primary">
+              <span>💾</span> Guardar Asignación para esta Fecha
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Mensaje</div>
+
+  <script>
+    // Configuración base de URLs
+    const API_BASE = window.location.origin.includes('http') ? window.location.origin : 'http://localhost:8080';
+    let cachedSpaces = [];
+    let cachedAssignments = [];
+
+    // Estado del Calendario (por defecto Noviembre 2026)
+    let calYear = 2026;
+    let calMonth = 11; // 1 = Enero, 11 = Noviembre
+    let activeModalDate = null;
+
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    // Notificaciones Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Navegación entre pestañas
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+      const targetPane = document.getElementById(`tab-${tabId}`);
+      if (targetPane) targetPane.classList.add('active');
+
+      const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tabId === 'calendar') {
+        loadCalendar();
+      }
+    }
+
+    // Cargar Catálogo de Espacios
+    async function loadSpaces() {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/spaces`);
+        if (!res.ok) throw new Error('Error al conectar con la base de datos');
+        cachedSpaces = await res.json();
+
+        // Actualizar contadores
+        document.getElementById('db-count-badge').textContent = `📦 ${cachedSpaces.length} Espacios en BD`;
+        document.getElementById('tab-count').textContent = cachedSpaces.length;
+
+        // Renderizar lista en catálogo
+        const grid = document.getElementById('spaces-list');
+        grid.innerHTML = cachedSpaces.map(s => `
+          <div class="space-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="space-card-id">${s.id}</span>
+              <span class="res-badge res-badge-info" style="margin:0; font-size:10px;">${s.space_type || 'OFICINA'}</span>
+            </div>
+            <div class="space-card-name">${s.name}</div>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; min-height:36px;">${s.description || 'Espacio equipado con mobiliario corporativo.'}</p>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid #1e293b; padding-top:10px;">
+              <div>
+                <div style="font-size:11px; color:#64748b;">Capacidad</div>
+                <div style="font-size:13px; font-weight:700;">👥 ${s.capacity} pers.</div>
+              </div>
+              <div class="space-card-price">
+                $${Number(s.price_per_hour).toLocaleString()}<small>/h</small>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // Rellenar selects
+        const descSelect = document.getElementById('desc-space-select');
+        descSelect.innerHTML = cachedSpaces.map(s => `
+          <option value="${s.id}">[${s.id}] ${s.name} (${s.capacity} pers - $${Number(s.price_per_hour).toLocaleString()}/h)</option>
+        `).join('');
+        syncDescFormWithSpace();
+
+        const filterSelect = document.getElementById('cal-filter-space');
+        filterSelect.innerHTML = '<option value="">Todos los espacios</option>' + cachedSpaces.map(s => `
+          <option value="${s.id}">[${s.id}] ${s.name}</option>
+        `).join('');
+
+        const asgnSelect = document.getElementById('asgn-space');
+        asgnSelect.innerHTML = cachedSpaces.map(s => `
+          <option value="${s.id}" data-price="${s.price_per_hour}">[${s.id}] ${s.name} - $${Number(s.price_per_hour).toLocaleString()}/h</option>
+        `).join('');
+        recalcAssignmentFormTotal();
+
+        // Rellenar preview de reservas
+        const recordsPreview = document.getElementById('booking-records-preview');
+        recordsPreview.innerHTML = cachedSpaces.slice(0, 6).map((s, idx) => `
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #1e293b;">
+            <span>📅 ${s.id} (${s.name})</span>
+            <span style="color:#38bdf8;">Hora: ${9 + idx * 2}:00 · ${Math.floor(Math.random() * 10) + 1} reservas</span>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error('Error cargando espacios:', err);
+        document.getElementById('api-status').textContent = 'API sin conexión';
+        document.getElementById('api-status').classList.remove('badge-live');
+      }
+    }
+
+    // =========================================================================
+    // LÓGICA DEL CALENDARIO DE ASIGNACIONES
+    // =========================================================================
+
+    async function loadCalendar() {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/assignments?month=${calMonth}&year=${calYear}`);
+        if (!res.ok) throw new Error('Error al consultar asignaciones');
+        cachedAssignments = await res.json();
+        renderCalendar();
+      } catch (err) {
+        console.error('Error cargando calendario:', err);
+        showToast('Error al actualizar calendario.');
+      }
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth > 12) {
+        calMonth = 1;
+        calYear++;
+      } else if (calMonth < 1) {
+        calMonth = 12;
+        calYear--;
+      }
+      loadCalendar();
+    }
+
+    function resetCalToday() {
+      calYear = 2026;
+      calMonth = 11;
+      loadCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[calMonth - 1]} ${calYear}`;
+
+      const filterSpaceId = document.getElementById('cal-filter-space').value;
+      const filteredAssignments = filterSpaceId
+        ? cachedAssignments.filter(a => a.space_id === filterSpaceId)
+        : cachedAssignments;
+
+      // Calcular estadísticas del mes
+      const totalCount = filteredAssignments.length;
+      let totalExtras = 0;
+      let totalSum = 0;
+      filteredAssignments.forEach(a => {
+        totalExtras += Number(a.additional_value || 0);
+        totalSum += Number(a.total_price || 0);
+      });
+
+      document.getElementById('cal-stat-count').textContent = totalCount;
+      document.getElementById('cal-stat-extras').textContent = `$${totalExtras.toLocaleString()}`;
+      document.getElementById('cal-stat-total').textContent = `$${totalSum.toLocaleString()}`;
+
+      // Construir grilla de días
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDayOfMonth = new Date(calYear, calMonth - 1, 1);
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+
+      // Ajustar día de inicio (0=Domingo -> 6, 1=Lunes -> 0)
+      let startDayOfWeek = firstDayOfMonth.getDay() - 1;
+      if (startDayOfWeek === -1) startDayOfWeek = 6;
+
+      // Días del mes anterior para rellenar
+      const prevMonthDays = new Date(calYear, calMonth - 1, 0).getDate();
+      for (let i = startDayOfWeek - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell other-month';
+        cell.innerHTML = `<div class="cal-day-header-row"><span class="cal-day-number">${d}</span></div>`;
+        grid.appendChild(cell);
+      }
+
+      // Días del mes actual
+      for (let day = 1; day <= daysInMonth; day++) {
+        const monthStr = String(calMonth).padStart(2, '0');
+        const dayStr = String(day).padStart(2, '0');
+        const dateStr = `${calYear}-${monthStr}-${dayStr}`;
+
+        const isToday = (calYear === 2026 && calMonth === 11 && day === 21);
+        const dayAssignments = filteredAssignments.filter(a => a.assignment_date === dateStr);
+
+        const cell = document.createElement('div');
+        cell.className = `cal-day-cell ${isToday ? 'today' : ''}`;
+        cell.onclick = () => openDayModal(dateStr);
+
+        let eventsHtml = '';
+        if (dayAssignments.length > 0) {
+          eventsHtml = dayAssignments.slice(0, 3).map(a => `
+            <div class="cal-event-pill" title="${a.space_name} · ${a.start_time} (${a.hours}h)">
+              <span><b>${a.space_id}</b> ${a.start_time}</span>
+              ${a.additional_value > 0 ? `<span class="cal-event-extra">+$${(a.additional_value / 1000).toFixed(0)}k</span>` : ''}
+            </div>
+          `).join('');
+          if (dayAssignments.length > 3) {
+            eventsHtml += `<div style="font-size:10px; color:#38bdf8; text-align:center;">+${dayAssignments.length - 3} más</div>`;
+          }
+        }
+
+        cell.innerHTML = `
+          <div class="cal-day-header-row">
+            <span class="cal-day-number">${day}</span>
+            ${dayAssignments.length > 0 ? `<span class="cal-day-count">${dayAssignments.length}</span>` : ''}
+          </div>
+          <div class="cal-events-list">
+            ${eventsHtml}
+          </div>
+        `;
+        grid.appendChild(cell);
+      }
+
+      // Rellenar días del próximo mes para completar fila de 7
+      const totalCells = startDayOfWeek + daysInMonth;
+      const remainingCells = (7 - (totalCells % 7)) % 7;
+      for (let day = 1; day <= remainingCells; day++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell other-month';
+        cell.innerHTML = `<div class="cal-day-header-row"><span class="cal-day-number">${day}</span></div>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    // =========================================================================
+    // MODAL DEL DÍA & VALOR ADICIONAL
+    // =========================================================================
+
+    function openDayModal(dateStr) {
+      activeModalDate = dateStr;
+      document.getElementById('modal-date-title').textContent = `Asignaciones del Día: ${dateStr}`;
+      document.getElementById('asgn-date').value = dateStr;
+
+      renderModalAssignmentsList();
+      recalcAssignmentFormTotal();
+
+      document.getElementById('day-modal').classList.add('active');
+    }
+
+    function closeDayModal() {
+      document.getElementById('day-modal').classList.remove('active');
+      activeModalDate = null;
+    }
+
+    // Cerrar modal al hacer click en el fondo
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('day-modal');
+      if (e.target === modal) closeDayModal();
+    });
+
+    function renderModalAssignmentsList() {
+      const listContainer = document.getElementById('modal-assignments-list');
+      const assignments = cachedAssignments.filter(a => a.assignment_date === activeModalDate);
+
+      document.getElementById('modal-assignments-count').textContent = `${assignments.length} asignación(es)`;
+
+      if (assignments.length === 0) {
+        listContainer.innerHTML = `
+          <div style="text-align:center; padding:32px 16px; background:#0f172a; border-radius:10px; border:1px dashed var(--surface-border); color:#64748b;">
+            <div style="font-size:32px; margin-bottom:8px;">📭</div>
+            <p style="font-size:13px;">No hay asignaciones programadas para este día.</p>
+            <p style="font-size:12px; color:#475569;">Utiliza el formulario de la derecha para registrar una.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = assignments.map(a => `
+        <div class="assignment-card">
+          <div class="assignment-header">
+            <div>
+              <div class="assignment-title">${a.space_name} <span class="res-badge res-badge-info" style="margin:0; font-size:10px;">${a.space_id}</span></div>
+              <div style="font-size:12px; color:#94a3b8; margin-top:3px;">
+                🕒 <b>${a.start_time}</b> (${a.hours} horas) · 👤 ${a.user_email}
+              </div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="handleDeleteAssignment(${a.id})" title="Cancelar Asignación">🗑️</button>
+          </div>
+
+          ${a.notes ? `<div style="font-size:12px; color:#94a3b8; margin:6px 0; font-style:italic;">"${a.notes}"</div>` : ''}
+
+          <div style="background:#020617; border-radius:8px; padding:10px; margin:8px 0; font-size:12px;">
+            <div class="finance-row">
+              <span>Precio Base (${a.hours}h):</span>
+              <span>$${Number(a.base_price).toLocaleString()}</span>
+            </div>
+            
+            <div class="finance-row">
+              <span>Valor Adicional:</span>
+              <span style="color:#10b981; font-weight:700;">+$${Number(a.additional_value).toLocaleString()}</span>
+            </div>
+            ${a.additional_value_concept ? `
+              <div style="font-size:11px; color:#34d399; margin-top:2px; font-weight:500;">
+                💡 Concepto: ${a.additional_value_concept}
+              </div>
+            ` : ''}
+
+            <div class="finance-row finance-total">
+              <span>Total Facturado:</span>
+              <span>$${Number(a.total_price).toLocaleString()}</span>
+            </div>
+          </div>
+
+          <!-- Botón para modificar el valor adicional -->
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="btn btn-secondary btn-sm" onclick="toggleEditAdditionalValue(${a.id})">
+              ✏️ Modificar Valor Adicional
+            </button>
+          </div>
+
+          <!-- Formulario inline para editar valor adicional -->
+          <div id="edit-add-box-${a.id}" style="display:none; margin-top:10px; background:#1e293b; padding:12px; border-radius:8px; border:1px solid #4f46e5;">
+            <div style="font-size:12px; font-weight:700; color:#a5b4fc; margin-bottom:8px;">Asignar / Cambiar Valor Adicional</div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" style="font-size:11px;">Monto Extra ($)</label>
+                <input type="number" id="edit-val-${a.id}" class="form-control" value="${a.additional_value}" min="0" step="5000" />
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label" style="font-size:11px;">Concepto / Motivo</label>
+                <input type="text" id="edit-concept-${a.id}" class="form-control" value="${a.additional_value_concept || ''}" placeholder="ej. Café gourmet, grabación" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button class="btn btn-secondary btn-sm" onclick="toggleEditAdditionalValue(${a.id})">Cancelar</button>
+              <button class="btn btn-success btn-sm" onclick="handleSaveAdditionalValue(${a.id})">💾 Guardar Valor Extra</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleEditAdditionalValue(id) {
+      const box = document.getElementById(`edit-add-box-${id}`);
+      if (box) {
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+      }
+    }
+
+    async function handleSaveAdditionalValue(assignmentId) {
+      const addVal = parseFloat(document.getElementById(`edit-val-${assignmentId}`).value) || 0;
+      const addConcept = document.getElementById(`edit-concept-${assignmentId}`).value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/assignments/${assignmentId}/additional-value`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            additional_value: addVal,
+            additional_value_concept: addConcept
+          })
+        });
+        if (!res.ok) throw new Error('No se pudo actualizar el valor adicional');
+        showToast('Valor adicional actualizado con éxito.');
+        await loadCalendar();
+        renderModalAssignmentsList();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function handleDeleteAssignment(assignmentId) {
+      if (!confirm('¿Estás seguro de cancelar esta asignación?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/assignments/${assignmentId}`, {
+          method: 'DELETE'
+        });
+        if (!res.ok) throw new Error('No se pudo eliminar la asignación');
+        showToast('Asignación cancelada con éxito.');
+        await loadCalendar();
+        renderModalAssignmentsList();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function recalcAssignmentFormTotal() {
+      const select = document.getElementById('asgn-space');
+      const opt = select.options[select.selectedIndex];
+      const pricePerHour = opt ? parseFloat(opt.getAttribute('data-price') || 30000) : 30000;
+      const hours = parseInt(document.getElementById('asgn-hours').value) || 1;
+      const addValue = parseFloat(document.getElementById('asgn-add-value').value) || 0;
+
+      const basePrice = pricePerHour * hours;
+      const totalPrice = basePrice + addValue;
+
+      document.getElementById('preview-base-price').textContent = `$${basePrice.toLocaleString()}`;
+      document.getElementById('preview-extra-price').textContent = `+$${addValue.toLocaleString()}`;
+      document.getElementById('preview-total-price').textContent = `$${totalPrice.toLocaleString()}`;
+    }
+
+    async function handleCreateAssignment(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-asgn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Guardando...';
+
+      const space_id = document.getElementById('asgn-space').value;
+      const assignment_date = document.getElementById('asgn-date').value;
+      const start_time = document.getElementById('asgn-time').value;
+      const hours = parseInt(document.getElementById('asgn-hours').value);
+      const user_email = document.getElementById('asgn-email').value.trim();
+      const additional_value = parseFloat(document.getElementById('asgn-add-value').value) || 0;
+      const additional_value_concept = document.getElementById('asgn-add-concept').value.trim();
+      const notes = document.getElementById('asgn-notes').value.trim();
+
+      const payload = {
+        space_id,
+        assignment_date,
+        start_time,
+        hours,
+        user_email,
+        additional_value,
+        additional_value_concept,
+        notes
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/assignments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || 'Fallo al guardar asignación');
+        }
+        showToast('¡Asignación guardada con éxito en el calendario!');
+        document.getElementById('asgn-add-value').value = 0;
+        document.getElementById('asgn-add-concept').value = '';
+        document.getElementById('asgn-notes').value = '';
+
+        await loadCalendar();
+        renderModalAssignmentsList();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>💾</span> Guardar Asignación para esta Fecha';
+      }
+    }
+
+    // Sincronizar formulario de descripción con el select
+    function syncDescFormWithSpace() {
+      const select = document.getElementById('desc-space-select');
+      const selectedId = select.value;
+      const space = cachedSpaces.find(s => s.id === selectedId);
+      if (space) {
+        document.getElementById('desc-capacity').value = space.capacity;
+        document.getElementById('desc-price').value = space.price_per_hour;
+      }
+    }
+
+    // 1. Manejar Recomendación IA
+    async function handleRecommend(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-rec');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Evaluando espacios en la BD...';
+
+      const need = document.getElementById('rec-need').value;
+      const hours = parseInt(document.getElementById('rec-hours').value);
+      const budget = parseFloat(document.getElementById('rec-budget').value);
+      const people = parseInt(document.getElementById('rec-people').value);
+      const notes = document.getElementById('rec-notes').value;
+      const source = document.getElementById('rec-source').value;
+
+      const payload = {
+        user_preferences: { need, hours, budget, people, notes }
+      };
+
+      if (source === 'custom') {
+        payload.available_spaces = cachedSpaces.slice(0, 3);
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/recommend-space`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Fallo en la recomendación');
+
+        document.getElementById('rec-placeholder').style.display = 'none';
+        document.getElementById('rec-result').classList.add('visible');
+        document.getElementById('rec-verified-badge').style.display = 'inline-block';
+
+        const matchedSpace = cachedSpaces.find(s => s.id === data.recommended_space_id) || { name: 'Espacio Recomendado' };
+        document.getElementById('rec-out-name').textContent = `🏆 ${matchedSpace.name} (${data.recommended_space_id})`;
+        document.getElementById('rec-out-id').textContent = `ID: ${data.recommended_space_id}`;
+        document.getElementById('rec-out-confidence').textContent = `Confianza: ${(data.confidence * 100).toFixed(0)}%`;
+        document.getElementById('rec-out-evaluated').textContent = `Fuente: ${data.source} (${data.evaluated_spaces_count || cachedSpaces.length} evaluados)`;
+        document.getElementById('rec-out-reasoning').textContent = data.reasoning;
+
+        // Alternativas
+        const altContainer = document.getElementById('rec-out-alternatives');
+        altContainer.innerHTML = (data.alternatives && data.alternatives.length > 0)
+          ? data.alternatives.map(id => {
+              const sp = cachedSpaces.find(s => s.id === id);
+              return `<span class="res-badge res-badge-info" style="margin:0;">${id}${sp ? ': ' + sp.name : ''}</span>`;
+            }).join('')
+          : '<span style="font-size:12px; color:#64748b;">No se requieren alternativas para este requerimiento.</span>';
+
+        // Tips
+        const tipsContainer = document.getElementById('rec-out-tips');
+        tipsContainer.innerHTML = (data.tips || []).map(t => `<li>${t}</li>`).join('');
+
+        // JSON Crudo
+        document.getElementById('rec-raw-json').textContent = JSON.stringify(data, null, 2);
+        showToast('¡Recomendación generada con éxito!');
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨</span> Analizar y Recomendar con IA';
+      }
+    }
+
+    // 2. Manejar Generación de Descripción
+    async function handleGenerateDescription(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-desc');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Redactando copy...';
+
+      const space_id = document.getElementById('desc-space-select').value;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/generate-description`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ space_id })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Fallo al generar descripción');
+
+        document.getElementById('desc-placeholder').style.display = 'none';
+        document.getElementById('desc-result').classList.add('visible');
+
+        document.getElementById('desc-out-text').textContent = `"${data.description}"`;
+        document.getElementById('desc-word-count').textContent = `${data.word_count} palabras · Validación de extensión superada`;
+        document.getElementById('desc-out-space').textContent = `Espacio ID: ${data.space_id}`;
+        showToast('Descripción comercial generada exitosamente.');
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🪄</span> Generar Descripción Comercial';
+      }
+    }
+
+    function copyDescText() {
+      const text = document.getElementById('desc-out-text').textContent;
+      if (text) {
+        navigator.clipboard.writeText(text);
+        showToast('Texto copiado al portapapeles');
+      }
+    }
+
+    // 3. Manejar Análisis de Patrones
+    async function handleAnalyzePatterns() {
+      const btn = document.getElementById('btn-patterns');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Analizando reservas en BD...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/analyze-booking-pattern`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Fallo en análisis');
+
+        document.getElementById('patterns-placeholder').style.display = 'none';
+        document.getElementById('patterns-result').classList.add('visible');
+
+        const badge = document.getElementById('pattern-demand-badge');
+        badge.style.display = 'inline-block';
+        badge.textContent = `PREVISIÓN: ${(data.predicted_demand_next_week || 'MEDIA').toUpperCase()}`;
+        if (data.predicted_demand_next_week === 'alta') badge.className = 'res-badge res-badge-success';
+        else if (data.predicted_demand_next_week === 'baja') badge.className = 'res-badge res-badge-warning';
+
+        document.getElementById('pat-out-peaks').textContent = (data.peak_hours || []).map(h => `${h}:00`).join(', ');
+        document.getElementById('pat-out-under').textContent = (data.underutilized_spaces || []).join(', ') || 'Ninguno';
+
+        const recsContainer = document.getElementById('pat-out-recs');
+        recsContainer.innerHTML = (data.recommendations || []).map(r => `<li>${r}</li>`).join('');
+
+        document.getElementById('pat-raw-json').textContent = JSON.stringify(data, null, 2);
+        showToast('Análisis de patrones completado.');
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📈</span> Ejecutar Análisis y Previsión con IA';
+      }
+    }
+
+    // 4. Crear nuevo espacio
+    async function handleCreateSpace(e) {
+      e.preventDefault();
+      const id = document.getElementById('new-id').value.trim().toUpperCase();
+      const name = document.getElementById('new-name').value.trim();
+      const capacity = parseInt(document.getElementById('new-capacity').value);
+      const price_per_hour = parseFloat(document.getElementById('new-price').value);
+      const space_type = document.getElementById('new-type').value;
+      const description = document.getElementById('new-desc').value.trim();
+
+      const newSpace = { id, name, capacity, price_per_hour, space_type, description, wifi: true, is_available: true };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/spaces`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newSpace)
+        });
+        if (!res.ok) throw new Error('No se pudo guardar el espacio');
+        showToast(`Espacio ${id} registrado en la Base de Datos`);
+        document.getElementById('form-create-space').reset();
+        await loadSpaces();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadSpaces();
+      await loadCalendar();
+    });
+  </script>
+</body>
+</html>

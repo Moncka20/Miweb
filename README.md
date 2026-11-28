@@ -270,3 +270,39 @@ cd C:\TDSW\Miweb
 python -m pytest -q orders-service/test_middleware.py
 python -m ruff check orders-service
 ```
+
+
+---
+
+## 🤖 Taller 6 / Lab 12: Integración de la API de OpenAI en Coworking
+
+Implementación del servicio inteligente de coworking con OpenAI (`gpt-4o-mini`), ejecución asíncrona mediante `AsyncOpenAI`, validación de lógica de negocio y endpoints RESTful con FastAPI:
+
+### 🚀 Funciones Implementadas
+1. **`recommend_space()`**: Recomendación de espacios con respuestas estructuradas en formato JSON (`recommended_space_id`, `confidence`, `reasoning`, `alternatives`, `tips`).
+2. **`generate_space_description()`**: Creación de descripciones comerciales persuasivas de hasta 100 palabras (`temperature=0.7`, `max_tokens=150`).
+3. **`analyze_booking_pattern()`**: Detección de horas pico, espacios subutilizados y estimación de demanda con los primeros 20 registros históricos.
+4. **📅 Calendario de Espacios y Valores Adicionales**: Visualización de asignaciones mensuales, inspección de días individuales, y capacidad de crear o modificar asignaciones con valores adicionales personalizados (ej. catering, proyector, soporte técnico).
+
+### 🧪 Ejecución de Pruebas y Validación
+Para ejecutar las pruebas del taller y verificar identificadores, precios, capacidad y JSON:
+
+```powershell
+python test_ai.py
+```
+
+Para correr la suite de pruebas unitarias y de endpoints con `pytest`:
+
+```powershell
+python -m pytest tests -v
+```
+
+### ⚡ Servidor FastAPI
+Para iniciar la API y consultar la documentación Swagger (`http://localhost:8000/docs`):
+
+```powershell
+python main.py
+```
+
+> [!NOTE]
+> Para la guía paso a paso, diagrama de arquitectura y la verificación punto a punto de la lista de actividades del taller, consultar el archivo [`DOCUMENTACION_TALLER_6.md`](DOCUMENTACION_TALLER_6.md).

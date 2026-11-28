@@ -486,6 +486,11 @@ def require_role(required_role: str):
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialize_database()
+    try:
+        from ai_service.spaces_db import init_spaces_table
+        init_spaces_table()
+    except Exception as e:
+        logger.warning("Fallo al inicializar espacios de coworking en BD: %s", e)
     yield
 
 
@@ -722,3 +727,10 @@ async def remove_order(
     _: Annotated[UserInDB, Depends(require_role("superadmin"))],
 ):
     delete_order(order_id)
+
+
+# Integración de servicios de IA - Coworking (Taller 6 / Lab 12)
+from ai_service.router import ai_router
+
+app.include_router(ai_router)
+
