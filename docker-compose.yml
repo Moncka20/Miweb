@@ -36,6 +36,8 @@ services:
       - AUTH_SUPERADMIN_EMAIL=${AUTH_SUPERADMIN_EMAIL:-superadmin@example.com}
       - AUTH_SUPERADMIN_PASSWORD=${AUTH_SUPERADMIN_PASSWORD:?AUTH_SUPERADMIN_PASSWORD es obligatoria}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-tu_clave_api}
+      - AZURE_ENDPOINT=${AZURE_ENDPOINT:-}
+      - AZURE_KEY=${AZURE_KEY:-}
     restart: unless-stopped
 
 volumes:

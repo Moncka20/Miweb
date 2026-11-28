@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Coworking AI Service (Talleres 6 y 7) - FastAPI + OpenAI/Gemini + Azure AI Language
+  empaquetado con Docker (PackageType: Image) para ejecucion local con SAM CLI.
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+
+Resources:
+  CoworkingAIServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          SAM_TARGET_APP: main
+          AZURE_ENDPOINT: ""
+          AZURE_KEY: ""
+          OPENAI_API_KEY: ""
+          GEMINI_API_KEY: ""
+          GOOGLE_API_KEY: ""
+          DATABASE_URL: ""
+      Events:
+        RootApi:
+          Type: Api
+          Properties:
+            Path: /
+            Method: ANY
+        ProxyApi:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+    Metadata:
+      DockerTag: python3.11-v1
+      DockerContext: .
+      Dockerfile: Dockerfile.sam
+
+Outputs:
+  CoworkingApiUrl:
+    Description: "URL local o de API Gateway para Coworking AI Service"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"

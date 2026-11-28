@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coworking AI Assistant & Calendario · Taller 6 (LAB 12)</title>
+  <title>Coworking AI Assistant & Calendario · Talleres 6 & 7 (LAB 12–14)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -701,6 +701,76 @@
     .toast.show {
       opacity: 1;
     }
+
+    /* Taller 7: Sentiment Bars, Aspect Cards & Endpoints Grid */
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .preset-chip {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-chip:hover {
+      background: rgba(99, 102, 241, 0.3);
+      color: #fff;
+    }
+    .sent-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sent-bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .sent-bar-track {
+      height: 8px;
+      background: #020617;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .sent-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .aspect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .aspect-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .aspect-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
   </style>
 </head>
 <body>
@@ -710,7 +780,7 @@
       <div class="brand-icon">🏢</div>
       <div>
         <div class="brand-title">Coworking AI Studio</div>
-        <div class="brand-subtitle">Laboratorio 12 · Integración OpenAI / Gemini & Calendario de Espacios</div>
+        <div class="brand-subtitle">Talleres 6 &amp; 7 (LAB 12–14) · OpenAI / Gemini, Azure AI Language &amp; SAM/Docker</div>
       </div>
     </a>
     <div class="header-badges">
@@ -733,6 +803,9 @@
       </button>
       <button class="tab-btn" onclick="switchTab('patterns')">
         <span>📊</span> Análisis de Reservas
+      </button>
+      <button class="tab-btn" onclick="switchTab('feedback')">
+        <span>💬</span> Sentimientos (Azure)
       </button>
       <button class="tab-btn" onclick="switchTab('catalog')">
         <span>🗄️</span> Catálogo de la BD (<span id="tab-count">10</span>)
@@ -1026,6 +1099,103 @@
       </div>
     </section>
 
+    <!-- TAB 3.5: ANÁLISIS DE SENTIMIENTOS (AZURE AI LANGUAGE - TALLER 7) -->
+    <section id="tab-feedback" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💬 Análisis de Comentarios (Azure AI Language)</div>
+              <div class="card-desc">Evalúa sentimiento, aspectos (opinion mining), frases clave e idioma de reseñas.</div>
+            </div>
+            <span class="res-badge res-badge-info">POST /api/v1/analyze-feedback</span>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <span class="form-label">Ejemplos rápidos del Taller 7:</span>
+            <div class="preset-row">
+              <button type="button" class="preset-chip" onclick="setFeedbackPreset('mixed')">⚖️ Mixto (LAB 13)</button>
+              <button type="button" class="preset-chip" onclick="setFeedbackPreset('positive')">👍 Positivo</button>
+              <button type="button" class="preset-chip" onclick="setFeedbackPreset('negative')">👎 Negativo</button>
+              <button type="button" class="preset-chip" onclick="setFeedbackPreset('en')">🌐 Inglés</button>
+            </div>
+          </div>
+
+          <form id="form-feedback" onsubmit="handleAnalyzeFeedback(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Espacio Evaluado (Opcional)</label>
+                <select id="fb-space-select" class="form-control">
+                  <option value="">General / Sin espacio específico</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Idioma</label>
+                <select id="fb-language" class="form-control">
+                  <option value="es" selected>Español (es)</option>
+                  <option value="en">Inglés (en)</option>
+                  <option value="pt">Portugués (pt)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Comentario del Usuario</label>
+              <textarea id="fb-text" class="form-control" rows="4" required>El espacio de coworking es excelente. La conexión a internet es muy rápida, pero las sillas son incómodas y la atención del personal es demasiado lenta.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Correo del Usuario (Opcional · omitido por privacidad en Azure)</label>
+              <input type="email" id="fb-email" class="form-control" placeholder="usuario@coworking.com" />
+            </div>
+
+            <button type="submit" id="btn-feedback" class="btn btn-primary">
+              <span>🔍</span> Analizar Sentimiento con Azure
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧭 Resultado del Análisis</div>
+              <div class="card-desc">Sentimiento general, barras de confianza, aspectos detectados y frases clave.</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span id="fb-verified-badge" class="res-badge res-badge-success" style="display:none; margin:0;">✔ Verificado</span>
+              <span id="fb-source-badge" class="res-badge res-badge-info" style="display:none; margin:0;"></span>
+            </div>
+          </div>
+
+          <div id="fb-placeholder" style="text-align:center; padding:40px 20px; color:#64748b;">
+            <div style="font-size:42px; margin-bottom:12px;">💬</div>
+            <p>Selecciona un ejemplo o escribe un comentario y pulsa <b>"Analizar Sentimiento con Azure"</b>.</p>
+          </div>
+
+          <div id="fb-result" class="result-box">
+            <div class="rec-card" style="margin-bottom:14px;">
+              <div class="rec-card-title" id="fb-out-sentiment">Sentimiento: -</div>
+              <div id="fb-out-language" style="font-size:12px; color:#94a3b8; margin-top:4px;"></div>
+              <div class="sent-bars" id="fb-out-confidence"></div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <span class="form-label">Aspectos Detectados (Opinion Mining):</span>
+              <div id="fb-out-aspects" class="aspect-grid"></div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <span class="form-label">Frases Clave:</span>
+              <div id="fb-out-phrases" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"></div>
+            </div>
+
+            <span class="form-label">JSON Estructurado Retornado:</span>
+            <pre class="json-code" id="fb-raw-json"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: CATÁLOGO DE ESPACIOS DE LA BD -->
     <section id="tab-catalog" class="tab-pane">
       <div class="card" style="margin-bottom:28px;">
@@ -1310,6 +1480,13 @@
           <option value="${s.id}" data-price="${s.price_per_hour}">[${s.id}] ${s.name} - $${Number(s.price_per_hour).toLocaleString()}/h</option>
         `).join('');
         recalcAssignmentFormTotal();
+
+        const fbSelect = document.getElementById('fb-space-select');
+        if (fbSelect) {
+          fbSelect.innerHTML = '<option value="">General / Sin espacio específico</option>' + cachedSpaces.map(s => `
+            <option value="${s.id}">[${s.id}] ${s.name}</option>
+          `).join('');
+        }
 
         // Rellenar preview de reservas
         const recordsPreview = document.getElementById('booking-records-preview');
@@ -1828,6 +2005,137 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>📈</span> Ejecutar Análisis y Previsión con IA';
+      }
+    }
+
+    // 3.5. Manejar Análisis de Sentimientos (Azure AI Language)
+    const FEEDBACK_PRESETS = {
+      mixed: {
+        lang: 'es',
+        text: 'El espacio de coworking es excelente. La conexión a internet es muy rápida, pero las sillas son incómodas y la atención del personal es demasiado lenta.'
+      },
+      positive: {
+        lang: 'es',
+        text: 'Las instalaciones son modernas, la sala ejecutiva es muy cómoda y la atención del equipo fue impecable.'
+      },
+      negative: {
+        lang: 'es',
+        text: 'El internet estuvo inestable durante toda la reunión y la recepción tardó demasiado en atendernos.'
+      },
+      en: {
+        lang: 'en',
+        text: 'The meeting room is modern and the Wi-Fi speed is great, although the coffee area was a bit noisy.'
+      }
+    };
+
+    function setFeedbackPreset(key) {
+      const preset = FEEDBACK_PRESETS[key];
+      if (!preset) return;
+      document.getElementById('fb-text').value = preset.text;
+      document.getElementById('fb-language').value = preset.lang;
+    }
+
+    async function handleAnalyzeFeedback(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-feedback');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Analizando comentario...';
+
+      const emailVal = document.getElementById('fb-email').value.trim();
+      const payload = {
+        text: document.getElementById('fb-text').value,
+        space_id: document.getElementById('fb-space-select').value || null,
+        user_email: emailVal || null,
+        language: document.getElementById('fb-language').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/analyze-feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Fallo en análisis de sentimientos');
+
+        document.getElementById('fb-placeholder').style.display = 'none';
+        document.getElementById('fb-result').classList.add('visible');
+
+        const sourceBadge = document.getElementById('fb-source-badge');
+        sourceBadge.style.display = 'inline-block';
+        sourceBadge.textContent = `FUENTE: ${data.source}`;
+        sourceBadge.className = `res-badge ${data.source === 'AZURE' ? 'res-badge-success' : 'res-badge-warning'}`;
+
+        const verBadge = document.getElementById('fb-verified-badge');
+        if (verBadge) {
+          const isValid = data.verification && data.verification.is_valid;
+          verBadge.style.display = 'inline-block';
+          verBadge.textContent = isValid ? '✔ Verificado' : '⚠ Alerta';
+          verBadge.className = `res-badge ${isValid ? 'res-badge-success' : 'res-badge-warning'}`;
+        }
+
+        const sent = data.sentiment || {};
+        const conf = sent.confidence || {};
+        const posPct = Math.round(Number(conf.positive || 0) * 100);
+        const neuPct = Math.round(Number(conf.neutral || 0) * 100);
+        const negPct = Math.round(Number(conf.negative || 0) * 100);
+
+        document.getElementById('fb-out-sentiment').textContent = `Sentimiento general: ${(sent.sentiment || '-').toUpperCase()}`;
+        document.getElementById('fb-out-confidence').innerHTML = `
+          <div class="sent-bar-row">
+            <span style="color:#34d399;">Positivo</span>
+            <div class="sent-bar-track"><div class="sent-bar-fill" style="width:${posPct}%; background:#10b981;"></div></div>
+            <span style="text-align:right; color:#34d399;">${posPct}%</span>
+          </div>
+          <div class="sent-bar-row">
+            <span style="color:#94a3b8;">Neutral</span>
+            <div class="sent-bar-track"><div class="sent-bar-fill" style="width:${neuPct}%; background:#64748b;"></div></div>
+            <span style="text-align:right; color:#94a3b8;">${neuPct}%</span>
+          </div>
+          <div class="sent-bar-row">
+            <span style="color:#f87171;">Negativo</span>
+            <div class="sent-bar-track"><div class="sent-bar-fill" style="width:${negPct}%; background:#ef4444;"></div></div>
+            <span style="text-align:right; color:#f87171;">${negPct}%</span>
+          </div>
+        `;
+
+        const lang = data.language || {};
+        document.getElementById('fb-out-language').textContent =
+          `Idioma detectado: ${lang.language || '-'} (${lang.iso6391_name || '-'}) · Confianza ${(Number(lang.confidence || 0) * 100).toFixed(0)}%`;
+
+        const aspectsEl = document.getElementById('fb-out-aspects');
+        const aspects = sent.aspects || [];
+        aspectsEl.innerHTML = aspects.length
+          ? aspects.map(a => {
+              const badgeCls = a.sentiment === 'positive' ? 'res-badge-success' : (a.sentiment === 'negative' ? 'res-badge-warning' : 'res-badge-info');
+              const assessHtml = (a.assessments || []).map(as =>
+                `<span style="font-size:11px; color:#cbd5e1; background:#1e293b; padding:2px 6px; border-radius:4px;">${as.text} (${Math.round(Number(as.confidence || 0) * 100)}%)</span>`
+              ).join(' ');
+              return `
+                <div class="aspect-card">
+                  <div class="aspect-card-head">
+                    <span>${a.aspect}</span>
+                    <span class="res-badge ${badgeCls}" style="margin:0; font-size:10px;">${a.sentiment}</span>
+                  </div>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">${assessHtml || '<span style="font-size:11px; color:#64748b;">Sin detalle</span>'}</div>
+                </div>
+              `;
+            }).join('')
+          : '<span style="font-size:12px; color:#64748b;">No se identificaron aspectos específicos.</span>';
+
+        const phrasesEl = document.getElementById('fb-out-phrases');
+        const phrases = data.key_phrases || [];
+        phrasesEl.innerHTML = phrases.length
+          ? phrases.map(p => `<span class="res-badge res-badge-info" style="margin:0;">${p}</span>`).join('')
+          : '<span style="font-size:12px; color:#64748b;">Sin frases clave.</span>';
+
+        document.getElementById('fb-raw-json').textContent = JSON.stringify(data, null, 2);
+        showToast(`Análisis completado (${data.source}).`);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔍</span> Analizar Sentimiento con Azure';
       }
     }
 

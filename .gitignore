@@ -1,5 +1,8 @@
 .env
+env.json
+.aws-sam/
 /!.env.example
+!env.json.example
 /node_modules
 __pycache__/
 *.py[cod]

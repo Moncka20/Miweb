@@ -129,3 +129,44 @@ def verify_booking_analysis(analysis: Dict[str, Any], usage_data: List[Dict[str,
         errors.append(f"predicted_demand_next_week debe ser 'alta', 'media' o 'baja'. Obtenido: '{demand}'")
         
     return len(errors) == 0, errors
+
+
+def verify_feedback_analysis(analysis: Dict[str, Any]) -> Tuple[bool, List[str]]:
+    """
+    Verifica que la respuesta de análisis de sentimientos (LAB 13 / LAB 14) cumpla
+    el esquema esperado: sentimiento válido, puntajes entre 0 y 1, frases clave y lenguaje.
+    """
+    errors: List[str] = []
+    sentiment_block = analysis.get("sentiment")
+
+    if not isinstance(sentiment_block, dict):
+        return False, ["El campo 'sentiment' debe ser un diccionario válido."]
+
+    sentiment_label = str(sentiment_block.get("sentiment", "")).lower()
+    if sentiment_label not in {"positive", "neutral", "negative", "mixed"}:
+        errors.append(
+            f"Sentimiento inválido '{sentiment_label}'. Se esperaba positive, neutral, negative o mixed."
+        )
+
+    confidence = sentiment_block.get("confidence", {})
+    if not isinstance(confidence, dict):
+        errors.append("El campo 'sentiment.confidence' debe ser un diccionario.")
+    else:
+        for score_key in ("positive", "neutral", "negative"):
+            score = confidence.get(score_key)
+            if not isinstance(score, (int, float)) or not (0.0 <= float(score) <= 1.0):
+                errors.append(
+                    f"Puntaje de confianza inválido para '{score_key}': {score}"
+                )
+
+    if not isinstance(sentiment_block.get("aspects", []), list):
+        errors.append("El campo 'sentiment.aspects' debe ser una lista.")
+
+    if not isinstance(analysis.get("key_phrases"), list):
+        errors.append("El campo 'key_phrases' debe ser una lista.")
+
+    language_block = analysis.get("language")
+    if not isinstance(language_block, dict) or not language_block.get("iso6391_name"):
+        errors.append("El campo 'language' debe incluir 'iso6391_name'.")
+
+    return len(errors) == 0, errors

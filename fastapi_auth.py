@@ -622,6 +622,11 @@ async def healthz() -> dict[str, str]:
     return {"status": "healthy", "database": "connected"}
 
 
+@app.get("/health", tags=["General"])
+async def health_check() -> dict[str, str]:
+    return {"status": "healthy", "service": "coworking-ai", "version": "1.1.0"}
+
+
 @app.get("/api/demo/status")
 async def demo_status() -> dict[str, object]:
     return {"service": "fastapi-auth", "circuit": catalog_circuit.snapshot()}

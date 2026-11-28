@@ -14,10 +14,16 @@ from ai_service.openai_client import (
     generate_space_description,
     analyze_booking_pattern
 )
+from ai_service.azure_client import (
+    analyze_sentiment,
+    extract_key_phrases,
+    detect_language,
+)
 from ai_service.validators import (
     verify_recommendation,
     verify_space_description,
-    verify_booking_analysis
+    verify_booking_analysis,
+    verify_feedback_analysis,
 )
 from ai_service.spaces_db import (
     get_all_spaces,
@@ -105,6 +111,25 @@ class BookingPatternResponse(BaseModel):
     recommendations: List[str]
     predicted_demand_next_week: str
     source: str = Field(..., description="'DATABASE' si proviene de las órdenes de la BD o 'PAYLOAD' si se pasó en el cuerpo.")
+    verification: Dict[str, Any]
+
+
+class FeedbackRequest(BaseModel):
+    text: str = Field(..., min_length=1, description="Comentario o reseña del usuario sobre un espacio de coworking.")
+    space_id: Optional[str] = Field(None, description="ID opcional del espacio evaluado (ej. ESP001).")
+    user_email: Optional[str] = Field(
+        None,
+        description="Correo opcional del usuario (se omite por privacidad al enviar a Azure AI Language)."
+    )
+    language: Optional[str] = Field("es", description="Código ISO de idioma para análisis (por defecto 'es').")
+
+
+class FeedbackAnalysisResponse(BaseModel):
+    space_id: Optional[str] = None
+    sentiment: Dict[str, Any]
+    key_phrases: List[str]
+    language: Dict[str, Any]
+    source: str = Field(..., description="'AZURE' si respondió Azure AI Language o 'FALLBACK' si usó respaldo local.")
     verification: Dict[str, Any]
 
 
@@ -272,6 +297,60 @@ async def api_analyze_pattern(payload: BookingPatternRequest):
             "is_valid": is_valid,
             "errors": errors
         }
+    }
+
+
+@ai_router.post(
+    "/api/v1/analyze-feedback",
+    response_model=FeedbackAnalysisResponse,
+    summary="Analizar sentimiento y aspectos de comentarios con Azure AI Language"
+)
+@ai_router.post("/ai/analyze-feedback", response_model=FeedbackAnalysisResponse, include_in_schema=False)
+def api_analyze_feedback(payload: FeedbackRequest):
+    """
+    Analiza el sentimiento general, aspectos (opinion mining), frases clave e idioma
+    de un comentario de usuario usando Azure AI Language (LAB 13 / LAB 14).
+
+    Se define como ruta síncrona (`def`) para ejecutarse en el pool de hilos de FastAPI
+    sin bloquear el bucle de eventos al invocar el SDK síncrono de Azure.
+    """
+    clean_text = payload.text.strip()
+    if not clean_text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El campo 'text' no puede estar vacío."
+        )
+
+    target_lang = (payload.language or "es").strip() or "es"
+    try:
+        sentiment_result = analyze_sentiment(clean_text, language=target_lang)
+        key_phrases = extract_key_phrases(clean_text, language=target_lang)
+        detected_language = detect_language(clean_text)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No fue posible analizar el comentario en el servicio de lenguaje."
+        ) from exc
+
+    analysis_payload = {
+        "sentiment": sentiment_result,
+        "key_phrases": key_phrases,
+        "language": detected_language,
+    }
+    is_valid, errors = verify_feedback_analysis(analysis_payload)
+
+    return {
+        "space_id": payload.space_id,
+        "sentiment": sentiment_result,
+        "key_phrases": key_phrases,
+        "language": detected_language,
+        "source": sentiment_result.get("source", "AZURE"),
+        "verification": {
+            "is_valid": is_valid,
+            "errors": errors,
+        },
     }
 
 
